@@ -727,6 +727,51 @@ a { color: inherit; text-decoration: none; }
   letter-spacing: 0.01em;
 }
 
+/* ==========================================================================
+   Floating WhatsApp CTA Button
+   ========================================================================== */
+.whatsapp-float {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 950;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: #25d366;
+  color: #ffffff;
+  padding: 12px 18px;
+  border-radius: 999px;
+  font-family: 'Inter', sans-serif;
+  font-size: 0.92rem;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: 0 10px 28px rgba(37, 211, 102, 0.35), 0 2px 8px rgba(15, 23, 42, 0.14);
+  transition: transform 0.22s ease, background 0.22s ease, box-shadow 0.22s ease;
+}
+
+.whatsapp-float:hover {
+  background: #1ebe5b;
+  color: #ffffff;
+  transform: translateY(-3px);
+  box-shadow: 0 14px 34px rgba(37, 211, 102, 0.45), 0 4px 12px rgba(15, 23, 42, 0.18);
+}
+
+.whatsapp-float svg {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+}
+
+@media (max-width: 640px) {
+  .whatsapp-float {
+    right: 16px;
+    bottom: 16px;
+    padding: 12px 15px;
+    font-size: 0.86rem;
+  }
+}
+
 /* Footer */
 .site-footer { background: var(--dark); color: #cbd5e1; padding: 64px 0 28px; width: 100%; }
 .site-footer .container { max-width: 100%; padding: 0 48px; }

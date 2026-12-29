@@ -125,7 +125,10 @@
               </div>
               <div class="info-card-body">
                 <p>Speak directly with our packaging engineers for machinery specifications, throughput estimations, or technical queries:</p>
-                <a href="tel:+919712770961" class="info-link" style="font-size: 1.15rem; color: var(--accent);">+91 97127 70961</a>
+                <div style="display: flex; align-items: center; gap: 14px; flex-wrap: wrap;">
+                  <a href="tel:+919712770961" class="info-link" style="font-size: 1.15rem; color: var(--accent);">+91 97127 70961</a>
+                  <a href="https://wa.me/919712770961?text=Hello%20RIOPAK%20Team%2C%20I%20would%20like%20to%20enquire%20about%20your%20packaging%20machinery." target="_blank" rel="noopener noreferrer" style="display: inline-flex; align-items: center; gap: 6px; background: #25d366; color: #fff; padding: 7px 14px; border-radius: 999px; font-size: 0.84rem; font-weight: 700; text-decoration: none;">Chat on WhatsApp →</a>
+                </div>
               </div>
             </div>
 
@@ -487,6 +490,7 @@
             <li><a href="industries.html">Industries</a></li>
             <li><a href="projects.html">Projects</a></li>
             <li><a href="contact.html">Contact Us</a></li>
+            <li><a href="privacy-policy.html">Privacy Policy</a></li>
           </ul>
         </div>
 
@@ -511,7 +515,7 @@
       </div>
 
       <div class="footer-bottom">
-        <span>© 2026 RIOPAK | Packaging Technologies. All rights reserved.</span>
+        <span>© 2026 RIOPAK | Packaging Technologies. All rights reserved. &middot; <a href="privacy-policy.html">Privacy Policy</a></span>
         <span>Designed &amp; Developed by TechnoMantra</span>
       </div>
     </div>
@@ -519,55 +523,5 @@
 
   <!-- Scripts -->
   <script src="../js/home-catalis.js"></script>
-  <script>
-    // Form submission feedback handler
-    const form = document.getElementById('consultationForm');
-    const alertBox = document.getElementById('formAlert');
-    const submitBtn = document.getElementById('submitBtn');
-
-    if (form) {
-      form.addEventListener('submit', function (e) {
-        e.preventDefault();
-
-        // Simple validation check
-        const name = document.getElementById('fullName').value.trim();
-        const company = document.getElementById('companyName').value.trim();
-        const email = document.getElementById('email').value.trim();
-        const phone = document.getElementById('phone').value.trim();
-
-        if (!name || !company || !email || !phone) {
-          alertBox.className = 'form-alert';
-          alertBox.style.display = 'block';
-          alertBox.style.background = '#fef2f2';
-          alertBox.style.color = '#b91c1c';
-          alertBox.style.border = '1px solid #fecaca';
-          alertBox.textContent = 'Please fill out all required fields (*).';
-          return;
-        }
-
-        // Show loading state
-        const originalText = submitBtn.innerHTML;
-        submitBtn.disabled = true;
-        submitBtn.innerHTML = 'Submitting Consultation Request...';
-
-        setTimeout(function () {
-          submitBtn.disabled = false;
-          submitBtn.innerHTML = originalText;
-          form.reset();
-
-          alertBox.className = 'form-alert success';
-          alertBox.style.display = 'flex';
-          alertBox.innerHTML = `
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-            <div>
-              <strong>Thank you, ${name}!</strong> Your consultation request has been received. Our senior engineering team will review your specifications and get in touch within 24 business hours.
-            </div>
-          `;
-
-          alertBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-        }, 800);
-      });
-    }
-  </script>
 </body>
 </html>
