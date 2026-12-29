@@ -38,153 +38,73 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  // Shared FormSubmit handler -> sales@riopack.com
-  async function submitToSalesEmail(formEl, subject, onSuccess, onError) {
-    const formData = new FormData(formEl);
-    const payload = {};
-    formData.forEach((value, key) => {
-      payload[key] = value;
-    });
-    payload._subject = subject;
-    payload._template = 'table';
-    payload._captcha = 'false';
+  // Set dynamic _next redirect URL and dynamic _subject for FormSubmit
+  const baseUrl = window.location.href.split('?')[0].split('#')[0];
+  const isHttp = window.location.protocol === 'http:' || window.location.protocol === 'https:';
 
-    try {
-      const response = await fetch('https://formsubmit.co/ajax/sales@riopack.com', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json'
-        },
-        body: JSON.stringify(payload)
-      });
-      const result = await response.json().catch(() => ({}));
-      if (response.ok && (result.success === 'true' || result.success === true || !result.error)) {
-        onSuccess();
-      } else {
-        throw new Error(result.message || 'Submission error');
-      }
-    } catch (err) {
-      onError(payload);
-    }
-  }
-
-  // Homepage inline quote form (#riopakQuoteForm)
   const quoteForm = document.getElementById('riopakQuoteForm');
   const formStatus = document.getElementById('formStatus');
-  if (quoteForm && formStatus) {
-    const submitBtn = quoteForm.querySelector('button[type="submit"]');
-    quoteForm.addEventListener('submit', (e) => {
-      e.preventDefault();
+  if (quoteForm) {
+    const nextInput = document.getElementById('quoteNextUrl');
+    if (nextInput && isHttp) {
+      nextInput.value = `${baseUrl}?submitted=1#quote-form`;
+    }
+    quoteForm.addEventListener('submit', () => {
       const name = quoteForm.querySelector('#leadName')?.value?.trim() || 'Customer';
       const product = productSelect?.value || 'Packaging Machinery';
-      const originalBtnText = submitBtn ? submitBtn.innerHTML : '';
-
+      const subjectInput = quoteForm.querySelector('input[name="_subject"]');
+      if (subjectInput) {
+        subjectInput.value = `New RIOPAK Quote Enquiry — ${product} (${name})`;
+      }
+      const submitBtn = quoteForm.querySelector('button[type="submit"]');
       if (submitBtn) {
         submitBtn.disabled = true;
         submitBtn.textContent = 'Sending Enquiry...';
       }
-
-      submitToSalesEmail(
-        quoteForm,
-        `New RIOPAK Quote Enquiry — ${product} (${name})`,
-        () => {
-          if (submitBtn) {
-            submitBtn.disabled = false;
-            submitBtn.innerHTML = originalBtnText;
-          }
-          quoteForm.reset();
-          formStatus.style.background = '#dcfce7';
-          formStatus.style.color = '#15803d';
-          formStatus.textContent = `Thank you, ${name}. Your enquiry for ${product} has been sent to sales@riopack.com — our Vadodara engineering team will contact you shortly.`;
-          formStatus.style.display = 'block';
-        },
-        (payload) => {
-          if (submitBtn) {
-            submitBtn.disabled = false;
-            submitBtn.innerHTML = originalBtnText;
-          }
-          const bodyLines = Object.entries(payload)
-            .filter(([k]) => !k.startsWith('_'))
-            .map(([k, v]) => `${k}: ${v}`)
-            .join('\n');
-          const mailtoUrl = `mailto:sales@riopack.com?subject=${encodeURIComponent(`RIOPAK Quote Enquiry — ${product}`)}&body=${encodeURIComponent(bodyLines)}`;
-          formStatus.style.background = '#fff4ef';
-          formStatus.style.color = '#9a3412';
-          formStatus.innerHTML = `Could not send automatically. <a href="${mailtoUrl}" style="color:#e8501a;text-decoration:underline;font-weight:700;">Click here to send directly to sales@riopack.com</a>.`;
-          formStatus.style.display = 'block';
-        }
-      );
     });
   }
 
-  // Contact page consultation form (#consultationForm)
   const consultForm = document.getElementById('consultationForm');
   const formAlert = document.getElementById('formAlert');
-  const consultSubmitBtn = document.getElementById('submitBtn');
-  if (consultForm && formAlert) {
-    consultForm.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const name = document.getElementById('fullName')?.value?.trim() || '';
+  if (consultForm) {
+    const nextInput = document.getElementById('consultNextUrl');
+    if (nextInput && isHttp) {
+      nextInput.value = `${baseUrl}?submitted=1#consultation`;
+    }
+    consultForm.addEventListener('submit', () => {
+      const name = document.getElementById('fullName')?.value?.trim() || 'Customer';
       const company = document.getElementById('companyName')?.value?.trim() || '';
-      const email = document.getElementById('email')?.value?.trim() || '';
-      const phone = document.getElementById('phone')?.value?.trim() || '';
-
-      if (!name || !company || !email || !phone) {
-        formAlert.className = 'form-alert';
-        formAlert.style.display = 'block';
-        formAlert.style.background = '#fef2f2';
-        formAlert.style.color = '#b91c1c';
-        formAlert.style.border = '1px solid #fecaca';
-        formAlert.textContent = 'Please fill out all required fields (*).';
-        return;
+      const subjectInput = consultForm.querySelector('input[name="_subject"]');
+      if (subjectInput) {
+        subjectInput.value = `RIOPAK Engineering Consultation — ${company || name} (${name})`;
       }
-
-      const originalText = consultSubmitBtn ? consultSubmitBtn.innerHTML : '';
-      if (consultSubmitBtn) {
-        consultSubmitBtn.disabled = true;
-        consultSubmitBtn.innerHTML = 'Submitting Consultation Request...';
+      const submitBtn = document.getElementById('submitBtn');
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Submitting Consultation Request...';
       }
-
-      submitToSalesEmail(
-        consultForm,
-        `RIOPAK Engineering Consultation — ${company} (${name})`,
-        () => {
-          if (consultSubmitBtn) {
-            consultSubmitBtn.disabled = false;
-            consultSubmitBtn.innerHTML = originalText;
-          }
-          consultForm.reset();
-          formAlert.className = 'form-alert success';
-          formAlert.style.display = 'flex';
-          formAlert.innerHTML = `
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-            <div>
-              <strong>Thank you, ${name}!</strong> Your consultation request has been sent to <strong>sales@riopack.com</strong>. Our senior engineering team will review your specifications and respond within 24 business hours.
-            </div>
-          `;
-          formAlert.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-        },
-        (payload) => {
-          if (consultSubmitBtn) {
-            consultSubmitBtn.disabled = false;
-            consultSubmitBtn.innerHTML = originalText;
-          }
-          const bodyLines = Object.entries(payload)
-            .filter(([k]) => !k.startsWith('_'))
-            .map(([k, v]) => `${k}: ${v}`)
-            .join('\n');
-          const mailtoUrl = `mailto:sales@riopack.com?subject=${encodeURIComponent(`RIOPAK Engineering Consultation — ${company}`)}&body=${encodeURIComponent(bodyLines)}`;
-          formAlert.className = 'form-alert';
-          formAlert.style.display = 'block';
-          formAlert.style.background = '#fff4ef';
-          formAlert.style.color = '#9a3412';
-          formAlert.style.border = '1px solid rgba(232, 80, 26, 0.3)';
-          formAlert.innerHTML = `Could not send automatically. <a href="${mailtoUrl}" style="color:#e8501a;text-decoration:underline;font-weight:700;">Click here to send directly to sales@riopack.com</a>.`;
-          formAlert.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-        }
-      );
     });
+  }
+
+  // Show confirmation banner after FormSubmit redirect (?submitted=1)
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('submitted') === '1') {
+    if (formStatus) {
+      formStatus.style.background = '#dcfce7';
+      formStatus.style.color = '#15803d';
+      formStatus.textContent = 'Thank you! Your enquiry has been sent to sales@riopack.com — our Vadodara engineering team will contact you shortly.';
+      formStatus.style.display = 'block';
+    }
+    if (formAlert) {
+      formAlert.className = 'form-alert success';
+      formAlert.style.display = 'flex';
+      formAlert.innerHTML = `
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+        <div>
+          <strong>Thank you!</strong> Your consultation request has been sent to <strong>sales@riopack.com</strong>. Our senior engineering team will review your specifications and respond within 24 business hours.
+        </div>
+      `;
+    }
   }
 
   // Inject Floating WhatsApp Button across all pages

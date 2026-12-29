@@ -437,7 +437,11 @@
           </ul>
         </div>
 
-        <form class="quote-form" id="riopakQuoteForm">
+        <form class="quote-form" id="riopakQuoteForm" action="https://formsubmit.co/sales@riopack.com" method="POST">
+          <input type="hidden" name="_subject" value="New RIOPAK Quote Enquiry">
+          <input type="hidden" name="_template" value="table">
+          <input type="hidden" name="_captcha" value="false">
+          <input type="hidden" name="_next" id="quoteNextUrl" value="https://technomantraindia-lang.github.io/riopack/?submitted=1#quote-form">
           <div class="form-group">
             <label for="leadName">Name *</label>
             <input type="text" id="leadName" name="name" placeholder="Your full name" required>
